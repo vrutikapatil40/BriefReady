@@ -1,0 +1,7 @@
+fastapi
+uvicorn
+pypdf
+python-docx
+httpx
+python-dotenv
+adaption>=0.16.0

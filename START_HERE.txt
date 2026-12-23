@@ -1,0 +1,81 @@
+BRIEFREADY — INTEGRATED LOCAL VERSION
+=====================================
+
+Your original Figma Make login/dashboard design plus the existing Python
+analysis and scheduling engine. The React production build is included,
+so you only need ONE server. No Figma publishing or npm install is needed
+to run this package.
+
+STEP 1 — Extract
+Extract BriefReady_Integrated.zip into a NEW folder. Keep the previous
+BriefReady folder as a backup. Do not mix the old frontend with this one.
+
+STEP 2 — Copy your backend configuration (on your own computer)
+Copy only the actual .env file from your old BriefReady/backend folder
+into this new BriefReady/backend folder. It must be named exactly .env.
+Keep your Supabase server secret and Adaption key private. Rotate any keys
+previously shared. The original project's public anon key is already
+configured in both frontend and backend.
+Use the original Supabase project URL. BRIEFREADY_AI=adaption uses your
+real AI provider; BRIEFREADY_AI=rules runs the local deterministic baseline.
+No passwords are stored by BriefReady itself.
+
+STEP 3 — Create the shared database table (once)
+Open your existing BriefReady Supabase project -> SQL Editor -> New query.
+Open SETUP_DATABASE.sql from this new package with VS Code or Notepad.
+Copy all of it into SQL Editor and click Run. It creates/updates the
+account-scoped briefready_projects table and the existing quota function.
+Keep Row Level Security enabled. This script does not delete, overwrite,
+or migrate the old 'projects' table (anonymous browser-workspace data).
+It is designed to run again if the same expected new schema exists.
+If the script reports a schema mismatch, stop and inspect it.
+
+STEP 4 — Configure auth
+In Supabase -> Authentication -> Sign In / Providers, enable email signups
+and Confirm email. Use at least eight characters for the password policy.
+In Authentication -> URL Configuration:
+  Site URL: http://127.0.0.1:8000/
+  Redirect URLs:
+    http://127.0.0.1:8000/
+    http://127.0.0.1:8000/?auth=recovery
+Keep standard confirmation/recovery link templates (PKCE flow).
+If you use the Vite development server too, explicitly allowlist its
+http://localhost:8443/ and ?auth=recovery callback variants. Open the
+verification email link in the same browser that requested it.
+Use an authorized test email. Production email delivery may require
+configuring SMTP and rate limits in the Supabase dashboard.
+
+STEP 5 — Run
+Stop any prior FastAPI server using Ctrl+C in its terminal so port 8000
+is available. Double-click START_BRIEFREADY.cmd in the NEW folder.
+The first launch creates a fresh venv and installs Python dependencies.
+Wait for "Application startup complete", then open in Chrome:
+  http://127.0.0.1:8000/
+Backend health: http://127.0.0.1:8000/api/health
+API docs (local mode): http://127.0.0.1:8000/docs
+Do NOT use the old frontend server on port 8443 for this built version.
+
+STEP 6 — Test
+Create an account and verify the email; check Supabase Authentication > Users.
+Sign in. A new user has an empty dashboard. Create a project and enter a
+meaningful brief (example: "Customers must search products and submit orders.
+Administrators need a dashboard. The service must be fast."). Click Run AI
+analysis, review evidence, answer clarifications, select accepted requirements
+and suggestions, enter planning settings and approve the brief. Review
+the timeline and download the Markdown brief. Sign out and sign back in.
+Create a second verified account. It must not see the first user's project.
+Verify anonymous/cross-user SELECT/UPDATE/DELETE/analysis/export failure
+against actual Supabase and the deployed API before using real data.
+
+NOTE
+This is a local integration package, not a deployed public website.
+The frontend production build and backend contract tests passed locally.
+Backend tests simulate the Supabase Auth and Data APIs; real email delivery,
+database policies and Adaption calls require your actual configured project.
+The prior projects table is retained but logged-in users will not be
+automatically assigned other anonymous workspaces' records.
+
+For future frontend edits:
+  Open the new folder in VS Code. In frontend: npm.cmd install
+  Then npm.cmd run dev (http://localhost:8443; FastAPI must also run).
+  After editing: npm.cmd run build, restart FastAPI to serve the new dist.
